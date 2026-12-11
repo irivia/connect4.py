@@ -159,9 +159,6 @@ while running:
     elif not pressed_mouse[0]:
         can_press = True
     
-            
-    else:
-        won = game.is_winning(player_pos)
 
     if played:
         player = YEL if player == RED else RED
