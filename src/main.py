@@ -131,7 +131,7 @@ def get_board_range_hor(x, y, color):
             x_min = i
         else: break
     for i in range(x, 7):
-        if board[y][i] == player:
+        if board[y][i] == color:
             x_max = i
         else: break
     return range(x_min, x_max+1)
@@ -144,7 +144,7 @@ def get_board_range_ver(x, y, color):
             y_min = i
         else: break
     for i in range(y, 7):
-        if board[i][x] == player:
+        if board[i][x] == color:
             y_max = i
         else: break
     return range(y_min, y_max+1)
@@ -238,23 +238,24 @@ while running:
             else:
                 pygame.draw.circle(screen, screen_color, pygame.Vector2(x, y), square_width/2.2)
 
-    if player == YEL:
+    if game_running and player == YEL:
         min = 999999999999999999999999999999
-        move = -1
+        col = -1
         for i in range(0, 7):
             if game.can_play(i):
                 position = Connect4(game)
                 position.play(i)
-                score = negamax(position, 5)
+                score = negamax(position, 9)
                 if score > min:
                     continue
                 min = score
-                move = i
-        if move != -1:
-            game.play(move)
-            row = columns[move]
-            board[row][move] = YEL
-            columns[move] += 1
+                col = i
+        if col != -1:
+            ai_pos = game.play(col)
+            row = columns[col]
+            board[row][col] = player
+            columns[col] += 1
+            won = game.is_winning(ai_pos)
             played = True
 
     mouse = pygame.mouse.get_pos()
