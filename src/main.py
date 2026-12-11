@@ -30,12 +30,19 @@ class Connect4:
             self.__mask = game.get_mask()
             self.__position = game.get_pos()
             self.__moves = game.get_nmoves()
+        self.__column_order = []
+        for i in range(self.width()):
+            order = int(self.width() // 2 + (1 - 2 * (i % 2)) * (i + 1) // 2)
+            self.__column_order.append(order)
 
     def get_play(self, col):
         position = self.__position ^ self.__mask
         mask = self.__mask | (np.uint64(self.__mask + self.bottom_mask(col)))
         return position ^ mask
     
+    def column_order(self):
+        return self.__column_order
+
     def get_pos(self):
         return self.__position
 
@@ -207,7 +214,7 @@ def negamax(position, depth, alpha=0, beta=0):
         beta = max
         if alpha >= beta: return beta
 
-    for i in range(position.width()):
+    for i in position.column_order():
         if position.can_play(i):
             position2 = Connect4(position)
             position2.play(i)
