@@ -2,7 +2,7 @@
 
 import pygame
 from connect4 import Connect4
-from solver import negamax
+from solver import negamax, solve
 
 # pygame setup
 pygame.init()
@@ -104,7 +104,6 @@ def get_diagonal2_pieces(x, y, color):
         c -= 1;
     return pieces
 
-
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
@@ -136,7 +135,7 @@ while running:
             if game.can_play(i):
                 position = Connect4(game)
                 position.play(i)
-                score = negamax(position, 9)
+                score = solve(position, 11)
                 if score > min:
                     continue
                 min = score
