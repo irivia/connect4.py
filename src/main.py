@@ -197,7 +197,7 @@ def get_diagonal2_pieces(x, y, color):
     return pieces
 
 
-def negamax(position, depth, alpha=0, beta=0):
+def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
     if depth == 0:
         return 0
 
