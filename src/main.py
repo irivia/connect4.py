@@ -21,13 +21,29 @@ class Connect4:
     def diagonal2(self):
         return 1 << 3
 
-    def __init__(self):
-        self.__mask = 0
-        self.__position = 0
-        self.__moves = 0
+    def __init__(self, game=None):
+        if game == None:
+            self.__mask = 0
+            self.__position = 0
+            self.__moves = 0
+        else:
+            self.__mask = game.get_mask()
+            self.__position = game.get_pos()
+            self.__moves = game.get_nmoves()
 
+    def get_play(self, col):
+        position = self.__position ^ self.__mask
+        mask = self.__mask | (np.uint64(self.__mask + self.bottom_mask(col)))
+        return position ^ mask
+    
     def get_pos(self):
         return self.__position
+
+    def get_mask(self):
+        return self.__mask
+
+    def get_nmoves(self):
+        return self.__moves
 
     def get_key(self):
         return self.__position + self.__mask + self.bottom()
@@ -174,6 +190,29 @@ def get_diagonal2_pieces(x, y, color):
     return pieces
 
 
+def negamax(position, depth):
+    if depth == 0:
+        return 0
+
+    if position.get_nmoves() == position.width() * position.height():
+        return 0
+    
+    for i in range(position.width()):
+        if position.can_play(i) and position.is_winning(position.get_play(i)):
+            return (position.width()*position.height() + 1 - position.get_nmoves()) / 2
+        
+    best_score = -position.width()*position.height()
+
+    for i in range(position.width()):
+        if position.can_play(i):
+            position2 = Connect4(position)
+            position2.play(i)
+            score = -negamax(position2, depth - 1)
+            if score > best_score:
+                best_score = score
+    
+    return best_score
+
 
 while running:
     # poll for events
@@ -199,8 +238,27 @@ while running:
             else:
                 pygame.draw.circle(screen, screen_color, pygame.Vector2(x, y), square_width/2.2)
 
+    if player == YEL:
+        min = 999999999999999999999999999999
+        move = -1
+        for i in range(0, 7):
+            if game.can_play(i):
+                position = Connect4(game)
+                position.play(i)
+                score = negamax(position, 5)
+                if score > min:
+                    continue
+                min = score
+                move = i
+        if move != -1:
+            game.play(move)
+            row = columns[move]
+            board[row][move] = YEL
+            columns[move] += 1
+            played = True
+
     mouse = pygame.mouse.get_pos()
-    if game_running:
+    if game_running and not played:
         col = -1
         for i in range(7):
             x_min = x_padding + square_width * i
@@ -217,8 +275,8 @@ while running:
                 break
         pressed_mouse = pygame.mouse.get_pressed(3)
         if can_press and pressed_mouse[0] and col != -1:
-            if game.can_play(col+1):
-                player_pos = game.play(col+1)
+            if game.can_play(col):
+                player_pos = game.play(col)
                 row = columns[col]
                 board[row][col] = player
                 columns[col] += 1
