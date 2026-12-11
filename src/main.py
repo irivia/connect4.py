@@ -13,13 +13,13 @@ class Connect4:
     def lost(self):
         return 0
     def horizontal(self):
-        return 1
+        return 1 << 0
     def vertical(self):
-        return 2
+        return 1 << 1
     def diagonal1(self):
-        return 3
+        return 1 << 2
     def diagonal2(self):
-        return 4
+        return 1 << 3
 
     def __init__(self):
         self.__mask = 0
@@ -48,30 +48,30 @@ class Connect4:
         return np.uint64(1) << col*(self.height() + 1)
     
     def is_winning(self, pos=-1):
-        # horizontal 
+        configuration = self.lost()
         height = self.height()
 
+        # horizontal 
         m = pos & (pos >> (height + 1))
-
         if m & (m >> (2 * (height+1))):
-            return self.horizontal()
+            configuration |= self.horizontal()
 
         # diagonal 1
         m = pos & (pos >> height)
         if m & (m >> (2*height)):
-            return self.diagonal1()
+            configuration |= self.diagonal1()
 
         # diagonal 2 
         m = pos & (pos >> (height + 2))
         if m & (m >> (2* (height+2))):
-            return self.diagonal2()
+            configuration |= self.diagonal2()
 
         # vertical;
         m = pos & (pos >> 1)
         if m & (m >> 2):
-            return self.vertical()
+            configuration |= self.vertical()
 
-        return self.lost()
+        return configuration
 
 # pygame setup
 pygame.init()
@@ -133,6 +133,47 @@ def get_board_range_ver(x, y, color):
         else: break
     return range(y_min, y_max+1)
 
+def get_diagonal1_pieces(x, y, color):
+    pieces = []
+    r = y
+    c = x
+    while r < 6 and c >= 0:
+        if board[r][c] == color:
+            pieces.append([c, r])
+        else: break
+        r += 1;
+        c -= 1;
+    r = y - 1
+    c = x + 1
+    while r >= 0 and c < 7:
+        if board[r][c] == color:
+            pieces.append([c, r])
+        else: break
+        r -= 1;
+        c += 1;
+    return pieces
+
+def get_diagonal2_pieces(x, y, color):
+    pieces = []
+    r = y
+    c = x
+    while r < 6 and c < 7:
+        if board[r][c] == color:
+            pieces.append([c, r])
+        else: break
+        r += 1;
+        c += 1;
+    r = y - 1
+    c = x - 1
+    while r >= 0 and c >= 0:
+        if board[r][c] == color:
+            pieces.append([c, r])
+        else: break
+        r -= 1;
+        c -= 1;
+    return pieces
+
+
 
 while running:
     # poll for events
@@ -189,14 +230,27 @@ while running:
     
     if won != game.lost():
         game_running = False
-        for i in get_board_range_ver(col, row, player):
-            x = (x_padding + square_width * (col+1)) - square_width/2
-            y = screen.get_height() - ((y_padding + square_height * (i+1)) - square_height/2)
-            pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
-        for i in get_board_range_hor(col, row, player):
-            x = (x_padding + square_width * (i+1)) - square_width/2
-            y = screen.get_height() - ((y_padding + square_height * (row+1)) - square_height/2)
-            pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+        if won & game.vertical():
+            for i in get_board_range_ver(col, row, player):
+                x = (x_padding + square_width * (col+1)) - square_width/2
+                y = screen.get_height() - ((y_padding + square_height * (i+1)) - square_height/2)
+                pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+        if won & game.horizontal():
+            for i in get_board_range_hor(col, row, player):
+                x = (x_padding + square_width * (i+1)) - square_width/2
+                y = screen.get_height() - ((y_padding + square_height * (row+1)) - square_height/2)
+                pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+        if won & game.diagonal1():
+            for p in get_diagonal1_pieces(col, row, player):
+                x = (x_padding + square_width * (p[0]+1)) - square_width/2
+                y = screen.get_height() - ((y_padding + square_height * (p[1]+1)) - square_height/2)
+                pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+        if won & game.diagonal2():
+            for p in get_diagonal2_pieces(col, row, player):
+                x = (x_padding + square_width * (p[0]+1)) - square_width/2
+                y = screen.get_height() - ((y_padding + square_height * (p[1]+1)) - square_height/2)
+                pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+
 
 
     if game_running and played:
