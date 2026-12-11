@@ -143,7 +143,7 @@ def get_board_range_ver(x, y, color):
         if board[i][x] == color:
             y_min = i
         else: break
-    for i in range(y, 7):
+    for i in range(y, 6):
         if board[i][x] == color:
             y_max = i
         else: break
