@@ -6,3 +6,4 @@ Lib/
 Scripts/
 lib64
 pyvenv.cfg
+__pycache__
