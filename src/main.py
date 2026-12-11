@@ -98,9 +98,14 @@ YEL=2
 
 game = Connect4()
 player = RED
-won = game.lost()
 
 can_press = True
+game_running = True
+won = game.lost()
+col = -1
+row = -1
+played = False
+player_pos = 0
 
 while running:
     # poll for events
@@ -126,42 +131,59 @@ while running:
             else:
                 pygame.draw.circle(screen, screen_color, pygame.Vector2(x, y), square_width/2.2)
 
-    col = -1
-    row = -1
     mouse = pygame.mouse.get_pos()
-    for i in range(7):
-        x_min = x_padding + square_width * i
-        x_max = x_min + square_width
-        if mouse[0] > x_min and mouse[0] < x_max:
-            s = pygame.Surface((square_width, rect_height))
-            s.set_alpha(100)
-            s.fill((255,255,255))
-            screen.blit(s, (x_min, y_padding))
+    if game_running:
+        col = -1
+        for i in range(7):
+            x_min = x_padding + square_width * i
+            x_max = x_min + square_width
+            if mouse[0] > x_min and mouse[0] < x_max:
+                s = pygame.Surface((square_width, rect_height))
+                s.set_alpha(100)
+                s.fill((255,255,255))
+                screen.blit(s, (x_min, y_padding))
 
-            rect = pygame.Rect(x_min, y_padding, square_width, rect_height)
-            pygame.draw.rect(s, pygame.Color(200, 200, 200), rect)
-            col = i
-            break
-
-    played = False
-    player_pos = 0
-
-    pressed_mouse = pygame.mouse.get_pressed(3)
-
-    if can_press and pressed_mouse[0] and col != -1:
-        if game.can_play(col+1):
-            player_pos = game.play(col+1)
-            row = columns[col]
-            board[row][col] = player
-            columns[col] += 1
-            played = True
-        can_press = False
-    elif not pressed_mouse[0]:
-        can_press = True
+                rect = pygame.Rect(x_min, y_padding, square_width, rect_height)
+                pygame.draw.rect(s, pygame.Color(200, 200, 200), rect)
+                col = i
+                break
+        pressed_mouse = pygame.mouse.get_pressed(3)
+        if can_press and pressed_mouse[0] and col != -1:
+            if game.can_play(col+1):
+                player_pos = game.play(col+1)
+                row = columns[col]
+                board[row][col] = player
+                columns[col] += 1
+                played = True
+                won = game.is_winning(player_pos)
+            can_press = False
+        elif not pressed_mouse[0]:
+            can_press = True
     
+    if won != game.lost():
+        game_running = False
+        if won == game.horizontal():
+            i_min = col
+            i_max = col
+            for i in range(col, -1, -1):
+                if board[row][i] == player:
+                    i_min = i
+                else:
+                    break
+            for i in range(col, 7):
+                if board[row][i] == player:
+                    i_max = i
+                else:
+                    break
+            
+            for i in range(i_min, i_max + 1):
+                x = (x_padding + square_width * (i+1)) - square_width/2
+                y = screen.get_height() - ((y_padding + square_height * (row+1)) - square_height/2)
+                pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
 
-    if played:
+    if game_running and played:
         player = YEL if player == RED else RED
+        played = False
 
     # flip() the display to put your work on screen
     pygame.display.flip()
