@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+
+import pygame
+import numpy as np
+
+class Connect4:
+    def width(self): 
+        return 7
+    def height(self):
+        return 6
+    def bottom(self):
+        return 0x7f
+    def lost(self):
+        return 0
+    def horizontal(self):
+        return 1
+    def vertical(self):
+        return 2
+    def diagonal1(self):
+        return 3
+    def diagonal2(self):
+        return 4
+
+    def __init__(self):
+        self.__mask = 0
+        self.__position = 0
+        self.__moves = 0
+
+    def get_pos(self):
+        return self.__position
+
+    def get_key(self):
+        return self.__position + self.__mask + self.bottom()
+
+    def can_play(self, col):
+        return (self.__mask & self.top_mask(col)) == 0
+
+    def top_mask(self, col):
+        return (np.uint64(1) << (self.height() - 1)) << col*(self.height()+1)
+
+    def play(self, col):
+        self.__position ^= self.__mask
+        self.__mask |= np.uint64(self.__mask + self.bottom_mask(col))
+        self.__moves += 1
+        return self.__position ^ self.__mask
+
+    def bottom_mask(self, col):
+        return np.uint64(1) << col*(self.height() + 1)
+    
+    def is_winning(self, pos=-1):
+        # horizontal 
+        height = self.height()
+
+        m = pos & (pos >> (height + 1))
+
+        if m & (m >> (2 * (height+1))):
+            return self.horizontal()
+
+        # diagonal 1
+        m = pos & (pos >> height)
+        if m & (m >> (2*height)):
+            return self.diagonal1()
+
+        # diagonal 2 
+        m = pos & (pos >> (height + 2))
+        if m & (m >> (2* (height+2))):
+            return self.diagonal2()
+
+        # vertical;
+        m = pos & (pos >> 1)
+        if m & (m >> 2):
+            return self.vertical()
+
+        return self.lost()
+
+# pygame setup
+pygame.init()
+screen = pygame.display.set_mode((700, 650))
+clock = pygame.time.Clock()
+running = True
+dt = 0
+
+player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+x_padding = 20
+rect_width = screen.get_width() - x_padding*2
+square_width = rect_width / 7
+
+y_padding = 20
+rect_height = screen.get_height() - y_padding*2
+square_height = rect_height / 6
+
+screen_color = "0x181818"
+columns = [0 for i in range(7)]
+board = [[0 for x in range(7)] for y in range(6)]
+
+RED=1
+YEL=2
+
+game = Connect4()
+player = RED
+won = game.lost()
+
+can_press = True
+
+while running:
+    # poll for events
+    # pygame.QUIT event means the user clicked X to close your window
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # fill the screen with a color to wipe away anything from last frame
+    screen.fill(screen_color)
+
+    rect = pygame.Rect(x_padding, y_padding, rect_width, rect_height)
+    pygame.draw.rect(screen, "blue", rect)
+
+    for i in range(6):
+        for j in range(7):
+            x = (x_padding + square_width * (j+1)) - square_width/2
+            y = screen.get_height() - ((y_padding + square_height * (i+1)) - square_height/2)
+            if board[i][j] == RED:
+                pygame.draw.circle(screen, "red", pygame.Vector2(x, y), square_width/2.2)
+            elif board[i][j] == YEL:
+                pygame.draw.circle(screen, "yellow", pygame.Vector2(x, y), square_width/2.2)
+            else:
+                pygame.draw.circle(screen, screen_color, pygame.Vector2(x, y), square_width/2.2)
+
+    col = -1
+    row = -1
+    mouse = pygame.mouse.get_pos()
+    for i in range(7):
+        x_min = x_padding + square_width * i
+        x_max = x_min + square_width
+        if mouse[0] > x_min and mouse[0] < x_max:
+            s = pygame.Surface((square_width, rect_height))
+            s.set_alpha(100)
+            s.fill((255,255,255))
+            screen.blit(s, (x_min, y_padding))
+
+            rect = pygame.Rect(x_min, y_padding, square_width, rect_height)
+            pygame.draw.rect(s, pygame.Color(200, 200, 200), rect)
+            col = i
+            break
+
+    played = False
+    player_pos = 0
+
+    pressed_mouse = pygame.mouse.get_pressed(3)
+
+    if can_press and pressed_mouse[0] and col != -1:
+        if game.can_play(col+1):
+            player_pos = game.play(col+1)
+            row = columns[col]
+            board[row][col] = player
+            columns[col] += 1
+            played = True
+        can_press = False
+    elif not pressed_mouse[0]:
+        can_press = True
+    
+            
+    else:
+        won = game.is_winning(player_pos)
+
+    if played:
+        player = YEL if player == RED else RED
+
+    # flip() the display to put your work on screen
+    pygame.display.flip()
+
+    # limits FPS to 60
+    # dt is delta time in seconds since last frame, used for framerate-
+    # independent physics.
+    dt = clock.tick(60) / 1000
+
+pygame.quit()
