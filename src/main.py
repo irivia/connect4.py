@@ -107,6 +107,33 @@ row = -1
 played = False
 player_pos = 0
 
+def get_board_range_hor(x, y, color):
+    x_min = x
+    x_max = x
+    for i in range(x, -1, -1):
+        if board[y][i] == color:
+            x_min = i
+        else: break
+    for i in range(x, 7):
+        if board[y][i] == player:
+            x_max = i
+        else: break
+    return range(x_min, x_max+1)
+
+def get_board_range_ver(x, y, color):
+    y_min = y
+    y_max = y
+    for i in range(y, -1, -1):
+        if board[i][x] == color:
+            y_min = i
+        else: break
+    for i in range(y, 7):
+        if board[i][x] == player:
+            y_max = i
+        else: break
+    return range(y_min, y_max+1)
+
+
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
@@ -162,24 +189,15 @@ while running:
     
     if won != game.lost():
         game_running = False
-        if won == game.horizontal():
-            i_min = col
-            i_max = col
-            for i in range(col, -1, -1):
-                if board[row][i] == player:
-                    i_min = i
-                else:
-                    break
-            for i in range(col, 7):
-                if board[row][i] == player:
-                    i_max = i
-                else:
-                    break
-            
-            for i in range(i_min, i_max + 1):
-                x = (x_padding + square_width * (i+1)) - square_width/2
-                y = screen.get_height() - ((y_padding + square_height * (row+1)) - square_height/2)
-                pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+        for i in get_board_range_ver(col, row, player):
+            x = (x_padding + square_width * (col+1)) - square_width/2
+            y = screen.get_height() - ((y_padding + square_height * (i+1)) - square_height/2)
+            pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+        for i in get_board_range_hor(col, row, player):
+            x = (x_padding + square_width * (i+1)) - square_width/2
+            y = screen.get_height() - ((y_padding + square_height * (row+1)) - square_height/2)
+            pygame.draw.circle(screen, "green", pygame.Vector2(x, y), square_width/2.2)
+
 
     if game_running and played:
         player = YEL if player == RED else RED
