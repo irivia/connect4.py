@@ -198,7 +198,7 @@ def negamax(position, depth):
         return 0
     
     for i in range(position.width()):
-        if position.can_play(i) and position.is_winning(position.get_play(i)):
+        if position.can_play(i) and position.is_winning(position.get_play(i) != game.lost()):
             return (position.width()*position.height() + 1 - position.get_nmoves()) / 2
         
     best_score = -position.width()*position.height()
