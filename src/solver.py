@@ -1,8 +1,15 @@
 from connect4 import Connect4
 
+transposition_table = {}
+
 def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
     if depth == 0:
         return 0
+
+    key = position.get_key()
+    cached = transposition_table.get(key)
+    if cached:
+        return cached
 
     if position.get_nmoves() == position.width() * position.height():
         return 0
@@ -27,4 +34,5 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
             if score > alpha:
                 alpha = score
     
+    transposition_table[key] = alpha
     return alpha
