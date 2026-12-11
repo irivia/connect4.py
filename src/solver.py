@@ -36,3 +36,23 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
     
     transposition_table[key] = alpha
     return alpha
+
+
+def solve(position, depth, weak=False):
+    min = -(position.width()*position.height() -   position.get_nmoves())/2;
+    max =  (position.width()*position.height()+1 - position.get_nmoves())/2;
+    if weak:
+        min = -1
+        max = 1
+    while min < max:
+        med = min + (max - min)/2
+        if med <= 0 and min/2 < med:
+            med = min/2 
+        elif med >= 0 and max/2 > med:
+            med = max/2
+        r = negamax(position, depth, alpha=med, beta=med+1)
+        if r <= med:
+            max = r
+        else:
+            min = r
+    return min
