@@ -190,7 +190,7 @@ def get_diagonal2_pieces(x, y, color):
     return pieces
 
 
-def negamax(position, depth):
+def negamax(position, depth, alpha=0, beta=0):
     if depth == 0:
         return 0
 
@@ -201,17 +201,23 @@ def negamax(position, depth):
         if position.can_play(i) and position.is_winning(position.get_play(i)) != position.lost():
             return (position.width()*position.height() + 1 - position.get_nmoves()) / 2
         
-    best_score = -position.width()*position.height()
+    max = (position.width()*position.height() - 1 - position.get_nmoves()) / 2
+
+    if beta > max:
+        beta = max
+        if alpha >= beta: return beta
 
     for i in range(position.width()):
         if position.can_play(i):
             position2 = Connect4(position)
             position2.play(i)
-            score = -negamax(position2, depth - 1)
-            if score > best_score:
-                best_score = score
+            score = -negamax(position2, depth - 1, -beta, -alpha)
+            if score >= beta:
+                return score
+            if score > alpha:
+                alpha = score
     
-    return best_score
+    return alpha
 
 
 while running:
