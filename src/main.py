@@ -46,7 +46,7 @@ class Connect4:
         return self.__moves
 
     def get_key(self):
-        return self.__position + self.__mask + self.bottom()
+        return self.__position + self.__mask
 
     def can_play(self, col):
         return (self.__mask & self.top_mask(col)) == 0
