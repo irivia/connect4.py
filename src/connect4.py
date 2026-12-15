@@ -1,7 +1,5 @@
-import numpy as np
-
 class Connect4:
-    def width(self): 
+    def width(self):
         return 7
     def height(self):
         return 6
@@ -34,9 +32,9 @@ class Connect4:
 
     def get_play(self, col):
         position = self.__position ^ self.__mask
-        mask = self.__mask | (np.uint64(self.__mask + self.bottom_mask(col)))
+        mask = self.__mask | (self.__mask + self.bottom_mask(col))
         return position ^ mask
-    
+
     def column_order(self):
         return self.__column_order
 
@@ -56,22 +54,22 @@ class Connect4:
         return (self.__mask & self.top_mask(col)) == 0
 
     def top_mask(self, col):
-        return (np.uint64(1) << (self.height() - 1)) << col*(self.height()+1)
+        return (1 << (self.height() - 1)) << col*(self.height()+1)
 
     def play(self, col):
         self.__position ^= self.__mask
-        self.__mask |= np.uint64(self.__mask + self.bottom_mask(col))
+        self.__mask |= self.__mask + self.bottom_mask(col)
         self.__moves += 1
         return self.__position ^ self.__mask
 
     def bottom_mask(self, col):
-        return np.uint64(1) << col*(self.height() + 1)
-    
+        return 1 << col*(self.height() + 1)
+
     def is_winning(self, pos=-1):
         configuration = self.lost()
         height = self.height()
 
-        # horizontal 
+        # horizontal
         m = pos & (pos >> (height + 1))
         if m & (m >> (2 * (height+1))):
             configuration |= self.horizontal()
@@ -81,7 +79,7 @@ class Connect4:
         if m & (m >> (2*height)):
             configuration |= self.diagonal1()
 
-        # diagonal 2 
+        # diagonal 2
         m = pos & (pos >> (height + 2))
         if m & (m >> (2* (height+2))):
             configuration |= self.diagonal2()
