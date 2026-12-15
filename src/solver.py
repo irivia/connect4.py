@@ -25,13 +25,17 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
 
     for i in range(position.width()):
         if position.can_play(i) and position.is_winning(position.get_play(i)) != position.lost():
-            return (position.width()*position.height() + 1 - position.get_nmoves()) / 2
-        
+            score = (position.width()*position.height() + 1 - position.get_nmoves()) / 2
+            transposition_table[key] = Transposition(score, depth)
+            return score
+
     max = (position.width()*position.height() - 1 - position.get_nmoves()) / 2
 
     if beta > max:
         beta = max
-        if alpha >= beta: return beta
+        if alpha >= beta:
+            transposition_table[key] = Transposition(beta, depth)
+            return beta
 
     for i in position.column_order():
         if position.can_play(i):
@@ -39,6 +43,7 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
             position2.play(i)
             score = -negamax(position2, depth - 1, -beta, -alpha)
             if score >= beta:
+                transposition_table[key] = Transposition(score, depth)
                 return score
             if score > alpha:
                 alpha = score
