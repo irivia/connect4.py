@@ -6,14 +6,14 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
     if depth == 0:
         return 0
 
+    if position.get_nmoves() == position.width() * position.height():
+        return 0
+
     key = position.get_key()
     cached = transposition_table.get(key)
     if cached:
         return cached
 
-    if position.get_nmoves() == position.width() * position.height():
-        return 0
-    
     for i in range(position.width()):
         if position.can_play(i) and position.is_winning(position.get_play(i)) != position.lost():
             return (position.width()*position.height() + 1 - position.get_nmoves()) / 2
