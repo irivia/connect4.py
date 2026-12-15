@@ -1,6 +1,6 @@
 from connect4 import Connect4
 
-def negamax(position, depth, alpha=-999999999999999, beta=999999999999999, transposition_table = {}):
+def negamax(position, depth, alpha, beta, transposition_table = {}):
     if depth == 0:
         return 0
 
