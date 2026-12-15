@@ -1,5 +1,14 @@
 from connect4 import Connect4
 
+class Transposition:
+    def __init__(self, score, depth):
+        self.__score = score
+        self.__depth = depth
+    def score(self):
+        return self.__score
+    def depth(self):
+        return self.__depth
+
 transposition_table = {}
 
 def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
@@ -11,8 +20,8 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
 
     key = position.get_key()
     cached = transposition_table.get(key)
-    if cached:
-        return cached
+    if cached != None and cached.depth() >= depth:
+        return cached.score()
 
     for i in range(position.width()):
         if position.can_play(i) and position.is_winning(position.get_play(i)) != position.lost():
@@ -33,8 +42,8 @@ def negamax(position, depth, alpha=-999999999999999, beta=999999999999999):
                 return score
             if score > alpha:
                 alpha = score
-    
-    transposition_table[key] = alpha
+
+    transposition_table[key] = Transposition(alpha, depth)
     return alpha
 
 
